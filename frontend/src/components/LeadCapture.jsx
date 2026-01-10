@@ -55,6 +55,21 @@ export default function LeadCapture({ formData, simulation, onSuccess }) {
       const companyWhatsApp = '5584319035529'; // +55 84 3190-3529
       const whatsappUrl = `https://wa.me/${companyWhatsApp}?text=${message}`;
 
+      // Chamar webhook n8n (não bloqueia o fluxo se falhar)
+      try {
+        const phoneClean = leadData.whatsapp.replace(/\D/g, '');
+        const phoneWithCountry = phoneClean.startsWith('55') ? phoneClean : `55${phoneClean}`;
+
+        const webhookUrl = `https://botai-n8n.uuclvw.easypanel.host/webhook/7d39cb7d-5734-40da-8d3b-7bf52ab11a57?nome=${encodeURIComponent(leadData.name)}&telefone=${phoneWithCountry}`;
+
+        // Chamada assíncrona que não bloqueia
+        fetch(webhookUrl, { method: 'GET', mode: 'no-cors' }).catch(err => {
+          console.log('Webhook n8n chamado (no-cors):', err);
+        });
+      } catch (webhookError) {
+        console.log('Erro ao chamar webhook n8n:', webhookError);
+      }
+
       onSuccess();
       window.open(whatsappUrl, '_blank');
 
