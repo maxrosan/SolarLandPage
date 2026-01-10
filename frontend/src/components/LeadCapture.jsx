@@ -46,11 +46,14 @@ export default function LeadCapture({ formData, simulation, onSuccess }) {
         `${modules} módulos ${moduleModel}\n` +
         `Inversores: ${inverters}\n\n` +
         `Economia anual estimada: R$ ${savings}\n\n` +
+        `Nome: ${leadData.name}\n` +
+        `WhatsApp: ${leadData.whatsapp}\n\n` +
         `Quero receber uma proposta!`
       );
 
-      const whatsappNumber = leadData.whatsapp.replace(/\D/g, '');
-      const whatsappUrl = `https://wa.me/55${whatsappNumber}?text=${message}`;
+      // Número da empresa Sol Prime
+      const companyWhatsApp = '5584319035529'; // +55 84 3190-3529
+      const whatsappUrl = `https://wa.me/${companyWhatsApp}?text=${message}`;
 
       onSuccess();
       window.open(whatsappUrl, '_blank');
