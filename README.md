@@ -58,13 +58,29 @@ SolarLandPage/
 
 ## 🔧 Instalação e Execução
 
-### Pré-requisitos
+### Opção A: Docker (Recomendado) 🐳
+
+```bash
+# Build e run com um comando
+docker build -t solar-app . && docker run -p 8000:8000 -e SECRET_KEY="seu-secret-key-aqui" solar-app
+
+# Ou use o script de teste
+./test-docker.sh
+```
+
+Acesse: http://localhost:8000
+
+**Para deploy em produção (EasyPanel, Railway, etc)**, veja [DEPLOY.md](./DEPLOY.md)
+
+### Opção B: Desenvolvimento Local
+
+#### Pré-requisitos
 
 - Python 3.10+
 - Node.js 18+
 - npm ou yarn
 
-### 1️⃣ Backend
+#### 1️⃣ Backend
 
 ```bash
 cd backend

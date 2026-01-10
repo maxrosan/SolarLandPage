@@ -1,0 +1,49 @@
+# Git
+.git
+.gitignore
+
+# Python
+backend/__pycache__
+backend/**/__pycache__
+backend/.pytest_cache
+backend/*.pyc
+backend/*.pyo
+backend/*.pyd
+backend/.Python
+backend/venv
+backend/env
+backend/ENV
+backend/.venv
+backend/app.db
+backend/data/
+
+# Node
+frontend/node_modules
+frontend/dist
+frontend/.vite
+frontend/.cache
+
+# IDEs
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment
+.env.local
+.env.*.local
+
+# Documentation
+README.md
+*.md
+
+# Other
+*.csv
