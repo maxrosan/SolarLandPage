@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { publicApi } from '../api/publicApi';
 
 export default function Step1Form({ onSubmit, initialData }) {
   const [cities, setCities] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(null);
+  const dropdownRef = useRef(null);
   const [formData, setFormData] = useState({
     city_id: initialData?.city_id || '',
     consumption_kwh_monthly: initialData?.consumption_kwh_monthly || '',
@@ -14,6 +17,17 @@ export default function Step1Form({ onSubmit, initialData }) {
     loadCities();
   }, [search]);
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const loadCities = async () => {
     try {
       const data = await publicApi.getCities(search);
@@ -21,6 +35,21 @@ export default function Step1Form({ onSubmit, initialData }) {
     } catch (error) {
       console.error('Erro ao carregar cidades:', error);
     }
+  };
+
+  const handleCitySelect = (city) => {
+    setSelectedCity(city);
+    setSearch(`${city.name} - ${city.state}`);
+    setFormData({ ...formData, city_id: city.id });
+    setShowDropdown(false);
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearch(value);
+    setShowDropdown(true);
+    setSelectedCity(null);
+    setFormData({ ...formData, city_id: '' });
   };
 
   const handleSubmit = async (e) => {
@@ -50,31 +79,40 @@ export default function Step1Form({ onSubmit, initialData }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div>
+      <div className="relative" ref={dropdownRef}>
         <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-2">
           Sua cidade
         </label>
         <input
-          type="text"
-          placeholder="Buscar cidade..."
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg mb-2"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select
           id="city"
+          type="text"
+          placeholder="Digite sua cidade..."
           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-solar-500 focus:border-transparent"
-          value={formData.city_id}
-          onChange={(e) => setFormData({ ...formData, city_id: e.target.value })}
+          value={search}
+          onChange={handleSearchChange}
+          onFocus={() => setShowDropdown(true)}
+          autoComplete="off"
           required
-        >
-          <option value="">Selecione sua cidade</option>
-          {cities.map((city) => (
-            <option key={city.id} value={city.id}>
-              {city.name} - {city.state}
-            </option>
-          ))}
-        </select>
+        />
+        {showDropdown && cities.length > 0 && (
+          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+            {cities.map((city) => (
+              <button
+                key={city.id}
+                type="button"
+                className="w-full px-4 py-2 text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none first:rounded-t-lg last:rounded-b-lg"
+                onClick={() => handleCitySelect(city)}
+              >
+                {city.name} - {city.state}
+              </button>
+            ))}
+          </div>
+        )}
+        {showDropdown && search && cities.length === 0 && (
+          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg px-4 py-3 text-gray-500 text-sm">
+            Nenhuma cidade encontrada
+          </div>
+        )}
       </div>
 
       <div>

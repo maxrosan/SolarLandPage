@@ -5,7 +5,7 @@ export default function ResultsCards({ simulation }) {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
       <div className="bg-white p-6 rounded-lg shadow-md border-t-4 border-solar-500">
         <h3 className="text-sm font-medium text-gray-600 mb-2">Usina Recomendada</h3>
-        <p className="text-3xl font-bold text-gray-900">{formatNumber(simulation.kwp)} kWp</p>
+        <p className="text-3xl font-bold text-gray-900">{formatNumber(simulation.dc_power_kwp)} kWp</p>
         <p className="text-xs text-gray-500 mt-1">
           {simulation.modules_qty} módulos {simulation.module_info.brand}
         </p>

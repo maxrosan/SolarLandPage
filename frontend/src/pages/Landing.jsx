@@ -44,9 +44,13 @@ export default function Landing() {
       {/* Header */}
       <header className="bg-white shadow-sm">
         <div className="max-w-4xl mx-auto px-4 py-6">
-          <h1 className="text-2xl font-bold text-solar-600">
-            ☀️ Simulador de Energia Solar
-          </h1>
+          <div className="flex items-center justify-center">
+            <img 
+              src="/sol-prime-azul-2.png" 
+              alt="Sol Prime" 
+              className="h-24 md:h-32 object-contain"
+            />
+          </div>
         </div>
       </header>
 

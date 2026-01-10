@@ -64,29 +64,27 @@ class SimulationService:
             load = consumption[i]
             gen = generation[i]
 
-            # Autoconsumo instantâneo (simultaneidade)
-            simultaneous_load = load * simultaneity
-            nonsim_load = load - simultaneous_load
-
-            instant_self = min(gen, simultaneous_load)
-            remaining_simultaneous_from_grid = simultaneous_load - instant_self
-            gen_after_instant = gen - instant_self
-
-            # Exporta excedente para créditos
-            exported_to_credits = max(gen_after_instant, 0)
+            # 1. Autoconsumo instantâneo (simultaneidade)
+            instant_self = min(gen, load) * simultaneity
+            
+            # 2. Excedente vai para créditos
+            exported_to_credits = gen - instant_self
             credit_bank += exported_to_credits
 
-            # Cobre consumo não simultâneo com créditos
-            credits_used = min(credit_bank, nonsim_load)
-            credit_bank -= credits_used
-            grid_purchase_for_nonsim = nonsim_load - credits_used
+            # 3. Consumo restante após autoconsumo
+            remaining_load = load - instant_self
 
-            # Compra total da rede
-            grid_purchase_total = remaining_simultaneous_from_grid + grid_purchase_for_nonsim
+            # 4. Usar créditos para cobrir consumo restante
+            credits_used = min(credit_bank, remaining_load)
+            credit_bank -= credits_used
+
+            # 5. Compra da rede (se créditos não forem suficientes)
+            grid_purchase = remaining_load - credits_used
 
             # Custos
             baseline_cost = load * tariff
-            solar_cost = (grid_purchase_total * tariff) + (credits_used * tariff * compensated_factor)
+            # Custo solar = compra da rede + custo de compensação dos créditos usados
+            solar_cost = (grid_purchase * tariff) + (credits_used * tariff * compensated_factor)
             monthly_savings = baseline_cost - solar_cost
 
             monthly_details.append({
@@ -96,7 +94,7 @@ class SimulationService:
                 "instant_self_kwh": round(instant_self, 2),
                 "exported_kwh": round(exported_to_credits, 2),
                 "credits_used_kwh": round(credits_used, 2),
-                "grid_purchase_kwh": round(grid_purchase_total, 2),
+                "grid_purchase_kwh": round(grid_purchase, 2),
                 "credit_bank_end_kwh": round(credit_bank, 2),
                 "baseline_cost": round(baseline_cost, 2),
                 "solar_cost": round(solar_cost, 2),
@@ -156,9 +154,9 @@ class SimulationService:
         # 3. AC total (dos inversores selecionados)
         ac_total_kw = sum(inv["ac_power_kw"] * inv["qty"] for inv in inverters_selected)
 
-        # 4. Geração e consumo mensal
+        # 4. Geração e consumo mensal (usar dc_power_kwp, que é o real instalado)
         generation = cls.calculate_monthly_generation(
-            kwp,
+            dc_power_kwp,  # Usar potência real dos módulos instalados
             city_data["monthly_hsp"],
             config["pr"]
         )
