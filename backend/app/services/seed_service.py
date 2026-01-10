@@ -5,6 +5,12 @@ from ..models.inverter import Inverter
 from ..models.module import Module
 from ..models.app_config import AppConfig
 from ..core.security import get_password_hash
+import sys
+from pathlib import Path
+
+# Adicionar o diretório backend ao path para importar import_cities
+backend_dir = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(backend_dir))
 
 
 class SeedService:
@@ -30,12 +36,22 @@ class SeedService:
 
     @staticmethod
     def seed_cities(session: Session):
-        """Verifica se existem cidades no banco."""
+        """Verifica se existem cidades e tenta importar do CSV se necessário."""
         stmt = select(City)
         existing = session.exec(stmt).first()
 
         if not existing:
-            print("⚠️  No cities found. Run 'python import_cities.py' to import cities from CSV")
+            print("⚠️  No cities found. Attempting to import from CSV...")
+            try:
+                from import_cities import import_cities_from_csv
+                # Tentar importar do CSV
+                success = import_cities_from_csv()
+                if not success:
+                    print("⚠️  CSV import failed. Database will have no cities.")
+                    print("   Run 'python import_cities.py' manually to import cities.")
+            except Exception as e:
+                print(f"⚠️  Could not import cities from CSV: {e}")
+                print("   Run 'python import_cities.py' manually to import cities.")
         else:
             count = len(session.exec(stmt).all())
             print(f"✓ {count} cities exist in database")

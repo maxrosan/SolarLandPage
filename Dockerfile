@@ -39,6 +39,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copiar código do backend
 COPY backend/ ./
 
+# Copiar CSV de cidades brasileiras (5.570 municípios)
+COPY global_horizontal_means_sedes-munic.csv ./global_horizontal_means_sedes-munic.csv
+
 # Copiar frontend buildado do stage anterior
 COPY --from=frontend-builder /app/frontend/dist ./static
 

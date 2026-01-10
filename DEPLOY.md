@@ -26,6 +26,9 @@ ACCESS_TOKEN_EXPIRE_MINUTES=10080
 5. Ative volumes persistentes para `/app/data` (importante para o SQLite!)
 6. Clique em "Deploy"
 
+**🌎 Dados de Cidades:**
+O container já inclui o CSV com **5.570 municípios brasileiros** e seus dados reais de irradiação solar. Na primeira execução, o sistema importará automaticamente todas as cidades para o banco de dados. Isso pode levar alguns segundos no primeiro startup.
+
 #### 3. Configurar domínio
 
 - Configure seu domínio no EasyPanel

@@ -43,7 +43,9 @@ Thumbs.db
 
 # Documentation
 README.md
-*.md
+DEPLOY.md
+backend/README.md
+frontend/README.md
 
-# Other
-*.csv
+# Other CSVs (mas não o de cidades!)
+# *.csv é comentado para permitir global_horizontal_means_sedes-munic.csv

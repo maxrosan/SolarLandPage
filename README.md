@@ -215,7 +215,7 @@ faixa = payback ± 10%
 
 O sistema inicia com:
 
-- ✅ 10 cidades (RN + Brasil)
+- ✅ **5.570 cidades brasileiras** com dados reais de irradiação solar (importação automática no Docker/Produção)
 - ✅ 3 inversores Solplanet (3kW, 5kW, 8kW)
 - ✅ 1 módulo DAH Solar 620W
 - ✅ Configurações padrão:
@@ -225,30 +225,18 @@ O sistema inicia com:
   - Simultaneidade: 50%
   - Custo: R$ 4.500/kWp
 
-## 🔄 Substituir por Dados Reais
+**🌎 Dados de Cidades:**
+- **Produção (Docker):** Importação automática de todos os municípios brasileiros do CSV incluído
+- **Desenvolvimento local:** Execute `python backend/import_cities.py` para importar todas as cidades
 
-### Cidades
-
-Use o painel admin ou script Python:
-
-```python
-from app.db.session import get_session
-from app.models.city import City
-
-with next(get_session()) as session:
-    city = City(
-        name="Sua Cidade",
-        state="UF",
-        hsp_annual_avg=5.5,
-        monthly_hsp=[5.2, 5.4, 5.3, 5.5, 5.6, 5.7, 5.8, 5.9, 5.8, 5.6, 5.3, 5.1]
-    )
-    session.add(city)
-    session.commit()
-```
+## 🔄 Customizar Dados
 
 ### Equipamentos
 
-Use o painel admin para adicionar inversores e módulos reais.
+Use o painel admin para:
+- Adicionar/editar inversores disponíveis
+- Alterar módulo fotovoltaico padrão
+- Adicionar novas cidades manualmente (se necessário)
 
 ## 📈 Melhorias Futuras
 
