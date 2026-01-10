@@ -1,4 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+// Em produção (VITE_API_URL = ''), usa mesma origem (requisições relativas)
+// Em desenvolvimento (VITE_API_URL undefined), usa localhost:8000
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 class ApiClient {
   constructor() {
